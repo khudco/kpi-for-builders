@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPI Systems for Builders: What to Watch at Every Stage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --khud-cream:#eaeae3; --khud-sage:#aab4a6; --khud-gold:#dfb500;
+    --khud-forest:#083d27; --khud-ink:#02100a;
+    --glass-panel:rgba(240,240,234,0.74); --glass-card:rgba(244,244,239,0.9);
+    --glass-strong:rgba(248,248,244,0.96); --glass-border:rgba(234,234,227,0.6);
+    --gold-tint:rgba(223,181,0,0.13); --gold-line:rgba(223,181,0,0.4);
+    --shadow-panel:0 24px 60px rgba(2,16,10,.18);
+    --shadow-card:0 10px 26px rgba(2,16,10,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    color:var(--khud-ink);
+    font-family:'Libre Baskerville', Georgia, serif;
+    line-height:1.6; font-size:16px; overflow-x:hidden; min-height:100vh;
+    background:
+      radial-gradient(circle at 12% 3%, rgba(8,61,39,0.96) 0%, rgba(8,61,39,0.58) 26%, transparent 48%),
+      radial-gradient(circle at 86% 12%, rgba(170,180,166,0.92) 0%, rgba(170,180,166,0.42) 27%, transparent 49%),
+      radial-gradient(circle at 62% 98%, rgba(223,181,0,0.21) 0%, transparent 37%),
+      linear-gradient(135deg, #083d27 0%, #356651 28%, #aab4a6 59%, #eaeae3 81%, #f0e4a1 100%);
+    background-attachment:fixed;
+  }
+  .mono{font-family:'DM Mono', ui-monospace, monospace}
+  .wrap{max-width:840px;margin:0 auto;padding-left:clamp(22px,5vw,52px);padding-right:clamp(22px,5vw,52px)}
+
+  .rv{opacity:0;transform:translateY(20px);transition:opacity .8s ease, transform .8s ease}
+  .rv.in{opacity:1;transform:none}
+  .rv2{transition-delay:.12s}.rv3{transition-delay:.24s}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .rv{opacity:1;transform:none;transition:none}
+    .bar,.spark-line,.flagpop{animation:none !important}
+  }
+
+  header{padding:56px 0 8px}
+  header > .wrap{
+    background:var(--glass-panel); border:1px solid var(--glass-border);
+    border-radius:30px; box-shadow:var(--shadow-panel);
+    backdrop-filter:blur(18px) saturate(125%); -webkit-backdrop-filter:blur(18px) saturate(125%);
+    padding-top:52px;padding-bottom:44px;
+  }
+  .eyebrow{font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--khud-forest);margin-bottom:26px}
+  h1{font-size:clamp(30px,6vw,50px);font-weight:400;line-height:1.16;max-width:17ch;color:var(--khud-ink)}
+  h1 em{font-style:italic;color:var(--khud-forest);position:relative;white-space:nowrap}
+  h1 em::after{
+    content:"";position:absolute;left:0;right:0;bottom:-6px;height:8px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 7 C 30 2, 90 2, 118 6' fill='none' stroke='%23DFB500' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%;
+  }
+  .thesis{margin-top:24px;max-width:52ch;font-size:16.5px}
+
+  .cost-line{margin-top:34px;display:flex;flex-wrap:wrap;gap:16px}
+  .cost-step{
+    flex:1 1 200px;padding:20px;background:var(--glass-card);
+    border:1px solid var(--glass-border);border-radius:18px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25), var(--shadow-card);
+    transition:transform .35s ease, box-shadow .35s ease;
+  }
+  .cost-step:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(2,16,10,.16)}
+  .cost-step:last-child{background:linear-gradient(160deg,#0a4a30, #083d27 60%, #052a1b);color:var(--khud-cream);border-color:rgba(234,234,227,.25)}
+  .cost-step svg{width:30px;height:30px;margin-bottom:10px}
+  .cost-step .when{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--khud-forest)}
+  .cost-step:last-child .when{color:var(--khud-sage)}
+  .cost-step .price{font-family:'DM Mono',monospace;font-size:19px;font-weight:500;margin-top:3px}
+  .cost-step:last-child .price{color:var(--khud-gold)}
+  .cost-step .what{font-size:13.5px;margin-top:3px}
+
+  .stage0{padding:26px 0 0}
+  .stage0 .inner{
+    display:flex;gap:18px;align-items:flex-start;
+    background:linear-gradient(150deg, rgba(10,74,48,.94), rgba(8,61,39,.94) 55%, rgba(2,16,10,.95));
+    color:var(--khud-cream); border:1px solid rgba(234,234,227,.22);
+    border-radius:22px;padding:24px 26px;box-shadow:var(--shadow-panel);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  }
+  .stage0 svg{width:34px;height:34px;flex:none;margin-top:3px}
+  .stage0 .tag{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--khud-sage);display:block;margin-bottom:5px}
+  .stage0 p{font-size:15px;max-width:60ch}
+  .stage0 strong{color:var(--khud-gold);font-weight:400;font-style:italic}
+
+  .placer{
+    margin-top:26px; background:var(--glass-panel);
+    border:1px solid var(--glass-border);border-radius:24px;
+    box-shadow:var(--shadow-card);
+    backdrop-filter:blur(16px) saturate(125%);-webkit-backdrop-filter:blur(16px) saturate(125%);
+    padding-top:30px;padding-bottom:30px;
+  }
+  .placer h2{font-size:22px;font-style:italic;font-weight:400;margin-bottom:10px;color:var(--khud-forest)}
+  .placer p{max-width:58ch;font-size:15.5px}
+
+  section.stage{
+    margin:26px auto; background:var(--glass-panel);
+    border:1px solid var(--glass-border);border-radius:28px;
+    box-shadow:var(--shadow-panel);
+    backdrop-filter:blur(18px) saturate(125%);-webkit-backdrop-filter:blur(18px) saturate(125%);
+    padding-top:42px;padding-bottom:36px;
+  }
+  .stage-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .stage-num{
+    font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--khud-cream);background:var(--khud-forest);
+    border:1px solid rgba(2,16,10,.24);
+    padding:6px 16px;border-radius:999px;box-shadow:0 6px 14px rgba(2,16,10,.14);
+  }
+  .stage h2{font-size:clamp(24px,4vw,31px);line-height:1.22;font-weight:400;font-style:italic;color:var(--khud-forest)}
+  .gate{font-family:'DM Mono',monospace;font-size:12.5px;color:var(--khud-forest);margin:10px 0 14px;opacity:.9}
+  .whoyou{max-width:58ch;font-size:15.5px;margin-bottom:24px}
+
+  .chart-card{
+    background:var(--glass-strong);border:1px solid var(--glass-border);border-radius:20px;
+    padding:22px 22px 14px;margin:0 0 30px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3), var(--shadow-card);
+  }
+  .chart-card .clabel{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--khud-forest);margin-bottom:12px}
+  .chart-card figcaption{font-size:13.5px;margin-top:10px;color:#3c4a42;max-width:56ch}
+  .chart-card svg{width:100%;height:auto;display:block}
+
+  .bar{transform-origin:bottom;transform:scaleY(0)}
+  .in .bar{animation:grow .8s cubic-bezier(.2,.7,.3,1) forwards}
+  .in .bar:nth-child(2){animation-delay:.1s}.in .bar:nth-child(3){animation-delay:.2s}
+  .in .bar:nth-child(4){animation-delay:.3s}.in .bar:nth-child(5){animation-delay:.4s}
+  @keyframes grow{to{transform:scaleY(1)}}
+  .spark-line{stroke-dasharray:600;stroke-dashoffset:600}
+  .in .spark-line{animation:draw 1.6s ease forwards .2s}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .flagpop{opacity:0}
+  .in .flagpop{animation:pop .5s ease forwards 1.5s}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .cols{display:grid;grid-template-columns:1.35fr 1fr;gap:28px}
+  @media(max-width:680px){.cols{grid-template-columns:1fr}}
+  .col h3{
+    font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;
+    padding-bottom:10px;margin-bottom:16px;border-bottom:1px solid rgba(8,61,39,.18);
+  }
+  .col.watch h3{color:var(--khud-forest)}
+  .col.later h3{color:#6b776d;border-bottom-color:rgba(8,61,39,.12)}
+
+  .metric{display:flex;gap:14px;margin-bottom:18px}
+  .metric .ic{
+    flex:none;width:38px;height:38px;border-radius:12px;
+    background:var(--glass-strong);border:1px solid var(--glass-border);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 4px 10px rgba(2,16,10,.08);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .metric .ic svg{width:18px;height:18px}
+  .metric .name{font-family:'DM Mono',monospace;font-size:12.5px;font-weight:500;display:block;margin-bottom:2px;color:var(--khud-ink)}
+  .metric .plain{font-size:14px;max-width:42ch;color:#22302a}
+  .col.later .plain{color:#42504a}
+
+  .threshold{
+    margin:24px 0 6px;background:var(--gold-tint);
+    padding:16px 20px;border-radius:16px;border:1px solid var(--gold-line);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .threshold .tlabel{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--khud-forest);margin-bottom:6px}
+  .threshold p{font-size:15px;font-style:italic;max-width:56ch;color:var(--khud-ink)}
+
+  footer{
+    margin-top:32px;color:var(--khud-cream);padding:56px 0 60px;
+    border-radius:32px 32px 0 0;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(170,180,166,0.30) 0%, transparent 34%),
+      radial-gradient(circle at 90% 92%, rgba(223,181,0,0.12) 0%, transparent 35%),
+      linear-gradient(180deg, #083d27 0%, #02100a 100%);
+    box-shadow:0 -18px 50px rgba(2,16,10,.25);
+  }
+  footer .rule-label{font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--khud-sage);margin-bottom:14px}
+  footer h2{font-size:clamp(22px,4vw,29px);line-height:1.3;max-width:24ch;font-weight:400;font-style:italic}
+  footer h2 span{color:var(--khud-gold)}
+  footer p{margin-top:14px;max-width:56ch;font-size:15.5px;color:#d5dbd3}
+  .ladder{margin-top:30px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+  .ladder .rung{background:rgba(234,234,227,.08);border:1px solid rgba(170,180,166,.7);border-radius:999px;padding:10px 18px;font-family:'DM Mono',monospace;font-size:12px;color:var(--khud-cream)}
+  .ladder .rung:nth-child(3){margin-bottom:14px}
+  .ladder .rung:nth-child(5){margin-bottom:28px;border-color:var(--khud-gold);color:var(--khud-gold)}
+  .ladder .arrow{color:var(--khud-sage);font-family:'DM Mono',monospace;align-self:center}
+  footer .credit{margin-top:38px;font-family:'DM Mono',monospace;font-size:11.5px;color:var(--khud-sage)}
+
+  @media (prefers-reduced-transparency: reduce){
+    header > .wrap, .placer, section.stage{
+      background:rgba(234,234,227,.97);
+      backdrop-filter:none;-webkit-backdrop-filter:none;
+    }
+    .stage0 .inner{backdrop-filter:none;-webkit-backdrop-filter:none;background:#083d27}
+    .cost-step,.chart-card,.metric .ic{background:rgba(234,234,227,.99)}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow rv">KPI Systems for Builders · A Stage-by-Stage Guide</div>
+    <h1 class="rv">Faster answers are <em>cheaper</em> answers.</h1>
+    <p class="thesis rv rv2">A KPI is three things: a <em>number</em> you track, a <em>line</em> that means something's wrong, and a <em>move</em> you've already planned for when it crosses. That way problems get caught while they're small and cheap. One confusing signup question, caught at three moments:</p>
+    <div class="cost-line">
+      <div class="cost-step rv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round"><path d="M4 20h16M7 20V9m5 11V5m5 15v-8"/><circle cx="17" cy="8" r="2.6" stroke="#DFB500"/></svg>
+        <div class="when">Caught early: in the flow</div>
+        <div class="price">almost free</div>
+        <div class="what">People stall at question 4. You reword one question. Done.</div>
+      </div>
+      <div class="cost-step rv rv2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8.5 11h5" stroke="#DFB500"/></svg>
+        <div class="when">Caught late: "people seem less active"</div>
+        <div class="price">days of guessing</div>
+        <div class="what">You know something's wrong, but not where</div>
+      </div>
+      <div class="cost-step rv rv3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9" stroke-linejoin="round"/></svg>
+        <div class="when">Caught too late: they cancel</div>
+        <div class="price">a customer + their revenue</div>
+        <div class="what">They're gone, and they rarely tell you why</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="stage0">
+  <div class="wrap">
+    <div class="inner rv">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#EAEAE3" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#DFB500"/></svg>
+      <div>
+        <span class="tag">Building, not launched yet?</span>
+        <p>Fail fast: the sooner a problem shows, the cheaper the fix. Set up your KPIs before you launch so <strong>tracking runs from day one</strong> and you get an instant picture of what's working. You can't record what you didn't capture.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= GOALS VS KPIS ================= -->
+<section class="stage wrap" id="goals">
+  <div class="stage-head rv">
+    <span class="stage-num">Before the stages</span>
+    <h2>Goals and KPIs are not the same thing</h2>
+  </div>
+  <p class="whoyou rv">A goal is a destination with a date: "$1,500 a month by December." A KPI is a gauge along the way. "Make more revenue" isn't a move, so you can't act on a goal directly. The goal's job is to draw the line on each gauge.</p>
+
+  <figure class="chart-card rv">
+    <div class="clabel">Revenue is the end of a chain you already track</div>
+    <svg viewBox="0 0 560 112" role="img" aria-label="Chain: signups times percent who activate times percent who stay times price equals revenue">
+      <g font-family="DM Mono, monospace" font-size="12">
+        <rect x="12" y="26" width="86" height="48" rx="12" fill="none" stroke="#083D27" stroke-width="1.3"/>
+        <text x="55" y="54" fill="#083D27" text-anchor="middle">signups</text>
+        <text x="107" y="55" fill="#02100A" text-anchor="middle" font-size="15">&#215;</text>
+        <rect x="116" y="26" width="104" height="48" rx="12" fill="none" stroke="#083D27" stroke-width="1.3"/>
+        <text x="168" y="48" fill="#083D27" text-anchor="middle">% who</text>
+        <text x="168" y="64" fill="#083D27" text-anchor="middle">activate</text>
+        <text x="229" y="55" fill="#02100A" text-anchor="middle" font-size="15">&#215;</text>
+        <rect x="238" y="26" width="86" height="48" rx="12" fill="none" stroke="#083D27" stroke-width="1.3"/>
+        <text x="281" y="48" fill="#083D27" text-anchor="middle">% who</text>
+        <text x="281" y="64" fill="#083D27" text-anchor="middle">stay</text>
+        <text x="333" y="55" fill="#02100A" text-anchor="middle" font-size="15">&#215;</text>
+        <rect x="342" y="26" width="70" height="48" rx="12" fill="none" stroke="#083D27" stroke-width="1.3"/>
+        <text x="377" y="54" fill="#083D27" text-anchor="middle">price</text>
+        <text x="422" y="55" fill="#02100A" text-anchor="middle" font-size="15">=</text>
+        <rect x="434" y="26" width="112" height="48" rx="12" fill="#083D27"/>
+        <text x="490" y="54" fill="#EAEAE3" text-anchor="middle">revenue</text>
+        <text x="280" y="102" fill="#083D27" text-anchor="middle" font-size="11">read it backward: the goal sets each gauge's line</text>
+      </g>
+    </svg>
+    <figcaption>Worked backward: $1,500 a month at $50 = 30 customers. If 3 of 4 signups stick, that's 40 signups, or 10 a month over four months. Now "10 a month" is a line the goal drew: a month under 10 means act now, not in December.</figcaption>
+  </figure>
+
+  <div class="cols">
+    <div class="col watch rv">
+      <h3>Connect them in three steps</h3>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" stroke="#DFB500"/></svg></span>
+        <div><span class="name">1. Pick the destination</span>
+        <p class="plain">A revenue or customer number with a date. No date, no goal.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h4m4 0h4m4 0h0"/><circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2" stroke="#DFB500"/><circle cx="18" cy="12" r="2.2"/></svg></span>
+        <div><span class="name">2. Write the chain</span>
+        <p class="plain">Revenue breaks down into numbers you already track: signups, who reaches value, who stays, price.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" stroke="#DFB500"/></svg></span>
+        <div><span class="name">3. Solve backward</span>
+        <p class="plain">Divide the goal through the chain. Each factor gets its line from the math: the number below which December doesn't happen.</p></div>
+      </div>
+    </div>
+    <div class="col later rv rv2">
+      <h3>Should revenue be on the dashboard?</h3>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round"><path d="M4 17l5-5 4 3 7-8"/><path d="M16 7h4v4" stroke="#DFB500"/></svg></span>
+        <div><span class="name">Yes, as the scoreboard</span>
+        <p class="plain">Show it, celebrate it. Just know it tells you what already happened: the score, not the play.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5" stroke="#DFB500"/></svg></span>
+        <div><span class="name">But the fix is always upstream</span>
+        <p class="plain">When revenue misses, the cause happened earlier: signups, activation, or people leaving. Those gauges still have time on the clock, so they get the thresholds and moves.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4" stroke="#DFB500"/></svg></span>
+        <div><span class="name">At the start, estimate</span>
+        <p class="plain">With 12 users your rates are guesses. Each month of real data replaces a guess with a measurement.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="threshold rv">
+    <div class="tlabel">A goal-driven line sounds like</div>
+    <p>"To reach 30 customers by December I need 10 signups a month. A month under 10 means I act now, not in December."</p>
+  </div>
+</section>
+
+<div class="placer wrap rv">
+  <h2>Your stage depends on your numbers, not your app's age.</h2>
+  <p>A six-month-old app can have 300 users while a sixteen-month-old has 30, because the younger one tracked its numbers and acted on feedback fast. Place yourself by users and money coming in, and watch only that stage's numbers. Stages have no set length: you move up by outgrowing the gate.</p>
+</div>
+
+<!-- ================= STAGE 1 ================= -->
+<section class="stage wrap" id="stage1">
+  <div class="stage-head rv">
+    <span class="stage-num">Stage 1</span>
+    <h2>First users in the door</h2>
+  </div>
+  <div class="gate rv">≈ 1–20 users · $0 to a few hundred / month · your typical beta</div>
+  <p class="whoyou rv">Your first users are in. One simple question drives everything now: <em>do people reach the value they signed up for?</em></p>
+
+  <figure class="chart-card rv">
+    <div class="clabel">Why step-by-step beats pass / fail</div>
+    <svg viewBox="0 0 560 170" role="img" aria-label="Funnel bar chart showing completion dropping at question 4">
+      <g fill="#083D27">
+        <rect class="bar" x="20"  y="30"  width="80" height="110" rx="8"/>
+        <rect class="bar" x="130" y="38"  width="80" height="102" rx="8"/>
+        <rect class="bar" x="240" y="46"  width="80" height="94"  rx="8"/>
+        <rect class="bar" x="350" y="88"  width="80" height="52"  rx="8" fill="#DFB500"/>
+        <rect class="bar" x="460" y="94"  width="80" height="46"  rx="8"/>
+      </g>
+      <g font-family="DM Mono, monospace" font-size="12" fill="#02100A">
+        <text x="60"  y="158" text-anchor="middle">Q1</text>
+        <text x="170" y="158" text-anchor="middle">Q2</text>
+        <text x="280" y="158" text-anchor="middle">Q3</text>
+        <text x="390" y="158" text-anchor="middle">Q4</text>
+        <text x="500" y="158" text-anchor="middle">Done</text>
+      </g>
+      <g class="flagpop" font-family="DM Mono, monospace" font-size="12" fill="#083D27">
+        <text x="390" y="46" text-anchor="middle">the fix</text>
+        <text x="390" y="64" text-anchor="middle">lives here ↓</text>
+      </g>
+    </svg>
+    <figcaption>"68% finished" says something's off. The dip at question 4 says where: one question to polish, not a whole flow to rebuild.</figcaption>
+  </figure>
+
+  <div class="cols">
+    <div class="col watch rv">
+      <h3>Watch these</h3>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5S13.7 16 14.5 19"/><path d="M16 8.5l2 2 3.5-4" stroke="#DFB500"/></svg></span>
+        <div><span class="name">Activation: names, not percentages</span>
+        <p class="plain">Who has done the valuable thing at least once. At 12 users, use names: "three are in, four aren't yet." Heavy users show you your ideal customer; a friendly call to light users tells you what to fix.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l3 2" stroke="#DFB500"/><path d="M9 2.5h6"/></svg></span>
+        <div><span class="name">Time to first value</span>
+        <p class="plain">How long from signup to the first time someone gets what they came for. Built for minutes but taking days? That's the first thing to fix.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4v-4h4v-4h4V8h4"/><circle cx="14" cy="10" r="1.6" fill="#DFB500" stroke="none"/></svg></span>
+        <div><span class="name">Step-by-step funnel</span>
+        <p class="plain">Track every step one by one, like the chart above, so you see the exact spot people stop. Fix that spot instead of guessing.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v9H9l-4 4z"/><path d="M8 10.5h8" stroke="#DFB500"/></svg></span>
+        <div><span class="name">Real conversations</span>
+        <p class="plain">A coffee chat teaches more than a chart at this size. Talk with folks who flew through <em>and</em> folks who paused.</p></div>
+      </div>
+    </div>
+    <div class="col later rv rv2">
+      <h3>Saved for later</h3>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round"><path d="M7 4h10l-1.5 13a3.5 3.5 0 01-7 0z" stroke-linejoin="round"/><path d="M9 9c1.5 1 4.5 1 6 0"/></svg></span>
+        <div><span class="name">Churn</span>
+        <p class="plain">It matters once people have reached value and can decide whether to stay. Not yet.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round"><path d="M12 3v18M8 7.5C8 6 9.5 5 12 5s4 1 4 2.5S14.5 10 12 10s-4 1-4 2.5S9.5 15 12 15s4 1 4 2.5S14.5 19 12 19s-4-1-4-2.5"/></svg></span>
+        <div><span class="name">Ad spend &amp; acquisition</span>
+        <p class="plain">Smooth onboarding first, so every dollar brings people into something that works.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round"><path d="M5 19L19 5M8 5h.01M16 19h.01"/><circle cx="7" cy="6" r="2.4"/><circle cx="17" cy="18" r="2.4"/></svg></span>
+        <div><span class="name">Percentages</span>
+        <p class="plain">"3 people finished" beats "37.5%": with 8 users, one person swings the number 12 points. Count people, not percent.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="threshold rv">
+    <div class="tlabel">A good line here sounds like</div>
+    <p>"If 3 of my first 10 haven't reached value, I'm calling all three this week."<br>How do you know who the 3 are? The app records each person's first payoff automatically; no record yet = call list. Thumbs tell you how people feel; the record tells you what they did.</p>
+  </div>
+</section>
+
+<!-- ================= STAGE 2 ================= -->
+<section class="stage wrap" id="stage2">
+  <div class="stage-head rv">
+    <span class="stage-num">Stage 2</span>
+    <h2>Early traction</h2>
+  </div>
+  <div class="gate rv">≈ 20–100 users · first real recurring revenue, up to ~$2K/mo</div>
+  <p class="whoyou rv">People are reaching value. New question: <em>do they come back and stay?</em> Keep Stage 1 running and add the numbers that notice fading early.</p>
+
+  <figure class="chart-card rv">
+    <div class="clabel">Silent churn: the signal before the goodbye</div>
+    <svg viewBox="0 0 560 160" role="img" aria-label="Line chart of one user's activity fading over weeks with a flag marking day 14">
+      <line x1="20" y1="130" x2="540" y2="130" stroke="#AAB4A6" stroke-width="1.5"/>
+      <path class="spark-line" d="M20 55 C70 42 100 60 140 52 C185 44 210 70 250 68 C295 66 320 92 360 96 C400 100 440 116 520 122" fill="none" stroke="#083D27" stroke-width="2.5" stroke-linecap="round"/>
+      <g class="flagpop">
+        <line x1="360" y1="96" x2="360" y2="46" stroke="#DFB500" stroke-width="2"/>
+        <path d="M360 46 l26 7 -26 7z" fill="#DFB500"/>
+        <text x="360" y="36" font-family="DM Mono, monospace" font-size="12" fill="#083D27" text-anchor="middle">day 14 quiet: reach out here</text>
+      </g>
+      <g font-family="DM Mono, monospace" font-size="11" fill="#02100A">
+        <text x="20" y="148">week 1</text>
+        <text x="520" y="148" text-anchor="end">week 8</text>
+      </g>
+    </svg>
+    <figcaption>Usage softens before a cancellation arrives. A "quiet for 14 days" list turns that into a warm check-in while there's still time.</figcaption>
+  </figure>
+
+  <div class="cols">
+    <div class="col watch rv">
+      <h3>Add these</h3>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round"><path d="M4 12h4l2-5 4 10 2-5h4" stroke-linejoin="round"/><circle cx="19" cy="6" r="2" stroke="#DFB500"/></svg></span>
+        <div><span class="name">Silent-churn flag</span>
+        <p class="plain">A weekly list: "no valuable activity in 14 days." The move: a personal note, "I noticed you've been quiet, how can I help?"</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h9"/><circle cx="19" cy="12" r="1.4" fill="#DFB500" stroke="none"/></svg></span>
+        <div><span class="name">Cancellations + one kind question</span>
+        <p class="plain">One gentle exit question ("what's the main reason?") turns every goodbye into a free lesson. A soft check-in a month later sometimes teaches more.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round"><path d="M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0" /></svg></span>
+        <div><span class="name">Your usage rhythm</span>
+        <p class="plain">How often a <em>happy</em> customer naturally uses your product: per event, per week, per invoice. Measure your product's own heartbeat.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2" stroke="#DFB500"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2" stroke="#AAB4A6"/></svg></span>
+        <div><span class="name">Feature adoption</span>
+        <p class="plain">What you shipped vs. what gets touched, so the roadmap follows what users love. Untouched? Nudge before you cut: a "did you know?" note first. Sometimes a feature just needs a spotlight.</p></div>
+      </div>
+    </div>
+    <div class="col later rv rv2">
+      <h3>Saved for later</h3>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round"><path d="M4 18V8m5 10V5m5 13v-7m5 7V9"/></svg></span>
+        <div><span class="name">Industry benchmarks</span>
+        <p class="plain">Published "averages" blend thousands of apps with different sizes, prices, and customers. Your own last month tells you if you're improving; a stranger's average tells you almost nothing.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+        <div><span class="name">Growth channels (ads, referrals, search)</span>
+        <p class="plain">The ways new people find you: ads, content, search, referrals. Wait until arrivals actually stay; then every dollar lands people in something that keeps them.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="threshold rv">
+    <div class="tlabel">A good line here sounds like</div>
+    <p>"If this month's setup completion dips below last month's, I pause new features and smooth the flow first."<br>Your own baseline is the bar.</p>
+  </div>
+</section>
+
+<!-- ================= STAGE 3 ================= -->
+<section class="stage wrap" id="stage3">
+  <div class="stage-head rv">
+    <span class="stage-num">Stage 3</span>
+    <h2>Established early</h2>
+  </div>
+  <div class="gate rv">≈ 100+ users · low thousands in MRR and climbing</div>
+  <p class="whoyou rv">Value is proven. Growth now has two halves: <em>bringing new people in, and keeping the ones you have.</em> Most chase signups only; keeping customers is the other half of revenue.</p>
+
+  <figure class="chart-card rv">
+    <div class="clabel">Churn is three different stories, each with its own fix</div>
+    <svg viewBox="0 0 560 130" role="img" aria-label="Three churn types with their fixes">
+      <g font-family="DM Mono, monospace">
+        <rect x="10"  y="14" width="168" height="88" rx="16" fill="#FFFFFF" stroke="#083D27" stroke-width="1.2"/>
+        <text x="94" y="40" font-size="12.5" fill="#083D27" text-anchor="middle">chose to leave</text>
+        <text x="94" y="62" font-size="11" fill="#02100A" text-anchor="middle">→ listen, improve</text>
+        <text x="94" y="80" font-size="11" fill="#02100A" text-anchor="middle">the product</text>
+        <rect x="196" y="14" width="168" height="88" rx="16" fill="#FFFFFF" stroke="#DFB500" stroke-width="1.4"/>
+        <text x="280" y="40" font-size="12.5" fill="#083D27" text-anchor="middle">card expired</text>
+        <text x="280" y="62" font-size="11" fill="#02100A" text-anchor="middle">→ a friendly</text>
+        <text x="280" y="80" font-size="11" fill="#02100A" text-anchor="middle">billing reminder</text>
+        <rect x="382" y="14" width="168" height="88" rx="16" fill="#FFFFFF" stroke="#AAB4A6" stroke-width="1.2"/>
+        <text x="466" y="40" font-size="12.5" fill="#083D27" text-anchor="middle">went quiet</text>
+        <text x="466" y="62" font-size="11" fill="#02100A" text-anchor="middle">→ reach out</text>
+        <text x="466" y="80" font-size="11" fill="#02100A" text-anchor="middle">before goodbye</text>
+      </g>
+      <text x="280" y="122" font-family="DM Mono, monospace" font-size="11" fill="#083D27" text-anchor="middle">one blended "churn rate" hides all three</text>
+    </svg>
+  </figure>
+
+  <div class="cols">
+    <div class="col watch rv">
+      <h3>Add these</h3>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M12 4l-6 5M12 4l6 5" stroke="#DFB500"/><path d="M5 20h14"/></svg></span>
+        <div><span class="name">Churn, split three ways</span>
+        <p class="plain">The three stories above, each with its own number, so the right fix meets the right problem.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10c0-1 1-1.7 2.5-1.7s2.5.7 2.5 1.7-1 1.4-2.5 1.7-2.5.7-2.5 1.7 1 1.7 2.5 1.7 2.5-.7 2.5-1.7" stroke="#DFB500"/></svg></span>
+        <div><span class="name">Cost per active user</span>
+        <p class="plain">Your bills grow with your success. Two habits: compare <em>actual vs. projected</em> monthly, and check the spread, not just the average. One power user can hide inside a comfortable mean, and finding her is good news: she's stress-testing your margin.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round"><path d="M4 17l5-5 4 3 7-8" /><path d="M16 7h4v4" stroke="#DFB500"/></svg></span>
+        <div><span class="name">Revenue growth + the value gap</span>
+        <p class="plain">Is money compounding, and does the product still deliver its promise at scale? If you say "5 minutes," measure the real median.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6l8 4V5z"/><path d="M12 7c4 1 4 9 0 10" stroke="#DFB500"/><path d="M16 9.5c1.5.5 1.5 4.5 0 5"/></svg></span>
+        <div><span class="name">First acquisition numbers</span>
+        <p class="plain">Now channel tracking pays off: you're inviting people into something proven.</p></div>
+      </div>
+    </div>
+    <div class="col later rv rv2">
+      <h3>Always true</h3>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" stroke="#DFB500"/></svg></span>
+        <div><span class="name">Record everything, watch a few</span>
+        <p class="plain">Log every event in the background; watch a handful of numbers with real moves attached. Focus is the feature.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="threshold rv">
+    <div class="tlabel">A good line here sounds like</div>
+    <p>"Under 5% monthly churn by December," chosen <em>before</em> the data arrives, then honored. Deciding the target first keeps the story honest.</p>
+  </div>
+</section>
+
+<!-- ================= FEEDBACK ================= -->
+<section class="stage wrap" id="feedback">
+  <div class="stage-head rv">
+    <span class="stage-num">Along the way</span>
+    <h2>Let users tell you things with one tap</h2>
+  </div>
+  <p class="whoyou rv">Feedback shouldn't wait for a survey. Build tiny listening moments into the product itself, matched to the moment, never interrupting one.</p>
+
+  <div class="cols">
+    <div class="col watch rv">
+      <h3>The instrument menu</h3>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.5L12.6 10H19a1.8 1.8 0 011.7 2.3l-1.8 6.2A2 2 0 0117 20H7" stroke="#DFB500"/></svg></span>
+        <div><span class="name">Thumbs on every creation</span>
+        <p class="plain">One tap on each thing the product generates, tied to its feature so every tap feeds the usage-and-cost picture. A "what was off?" box appears only after a thumbs-down.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.2l5.6-.7z" stroke="#DFB500"/></svg></span>
+        <div><span class="name">Stars &amp; likelihood: milestones only</span>
+        <p class="plain">Stars and "would you recommend?" are special-occasion instruments: after activation, day 30, before interviews. Rare on purpose, so they keep meaning.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="12" rx="3"/><path d="M8 9.5h8M8 12.5h5" stroke="#DFB500"/></svg></span>
+        <div><span class="name">One-tap pulse cards</span>
+        <p class="plain">A handful of single questions spread across a beta: one card, one tap, gone.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3c.2-1.3 1.2-2 2.4-2 1.4 0 2.4.9 2.4 2.1 0 1.6-2.4 1.8-2.4 3.4" stroke="#DFB500"/><circle cx="12" cy="16.6" r=".9" fill="#DFB500" stroke="none"/></svg></span>
+        <div><span class="name">A tiny FAQ concierge</span>
+        <p class="plain">A small "?" chatbot answering how-to questions from a bank <em>you</em> maintain. When it doesn't know, it says so, flags it, and escalates to you by email. Unanswered questions become the answers you write next: it grows itself, with you as editor.</p></div>
+      </div>
+    </div>
+    <div class="col later rv rv2">
+      <h3>Why the concierge earns its keep</h3>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round"><path d="M4 18V8m5 10v-6m5 6V6m5 12v-9" stroke="#DFB500"/></svg></span>
+        <div><span class="name">A confusion map, for free</span>
+        <p class="plain">Tag each question by feature and users rank exactly where your product puzzles them, in their own words.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></span>
+        <div><span class="name">The loveliest fix: fewer questions</span>
+        <p class="plain">When the same question arrives five times, the best fix is an interface change that makes it unnecessary. The bank's job is to shrink.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="threshold rv">
+    <div class="tlabel">The two golden rules of asking</div>
+    <p>Match the ask to the moment: taps for everyday actions, stars for milestones. Trigger on completion, never mid-task.</p>
+  </div>
+</section>
+
+<!-- ================= WHERE IT LIVES ================= -->
+<section class="stage wrap" id="housing">
+  <div class="stage-head rv">
+    <span class="stage-num">Where it lives</span>
+    <h2>A system that feeds itself</h2>
+  </div>
+  <p class="whoyou rv">Hand-fed trackers fade: the page nobody updates becomes the page nobody opens. The cure isn't discipline; it's a system with no ritual to skip.</p>
+
+  <div class="cols">
+    <div class="col watch rv">
+      <h3>Three gentle habits</h3>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6" /><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" stroke="#DFB500"/></svg></span>
+        <div><span class="name">1. The data writes itself</span>
+        <p class="plain">Every login, step, and tap records its own row in your app's database the instant it happens. No ritual to skip. Only hand-gathered numbers (marketing, socials) live in a manual tool.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M4.5 7.5L12 13l7.5-5.5" stroke="#DFB500"/></svg></span>
+        <div><span class="name">2. A Monday email, every Monday</span>
+        <p class="plain">Literally an email every Monday morning: an automatic job reads your data and sends your handful of numbers, who reached value, who's gone quiet, the week's top question. Anything past its line sits at the top, in gold.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#083D27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.4"/><path d="M3.5 19c.7-2.8 2.9-4.3 5.5-4.3 2.5 0 4.7 1.5 5.4 4.3M14.5 14.9c2.2.2 4 1.6 4.6 4.1" stroke="#DFB500"/></svg></span>
+        <div><span class="name">3. Say the numbers out loud</span>
+        <p class="plain">Tie the review to a ritual that already exists: your accountability group, a weekly sync. Numbers spoken out loud don't gather dust.</p></div>
+      </div>
+    </div>
+    <div class="col later rv rv2">
+      <h3>Keep it light</h3>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15l3-3 2 2 3-4" stroke="#DFB500"/></svg></span>
+        <div><span class="name">One page, when you're ready</span>
+        <p class="plain">At Stage 2, add a single admin page: cards, funnel, per-user table. Just one. Three dashboards quietly become zero dashboards.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5" stroke="#DFB500"/></svg></span>
+        <div><span class="name">Let thresholds do the watching</span>
+        <p class="plain">A number with a line attached speaks up when it needs you. A check-engine light never asks you to open the hood every morning.</p></div>
+      </div>
+      <div class="metric">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#AAB4A6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4" stroke="#DFB500"/></svg></span>
+        <div><span class="name">One legal note</span>
+        <p class="plain">You're collecting usage data and feedback, so say so: make sure your privacy policy and terms mention it. A sentence now beats a scramble later.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="threshold rv">
+    <div class="tlabel">The whole answer in one line</div>
+    <p>The data goes where it writes itself, and the summary goes where you already look.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="rule-label rv">The graduation rule</div>
+    <h2 class="rv">Each stage's metrics <span>unlock the next.</span></h2>
+    <p class="rv rv2">Retention metrics come alive once people activate. Acquisition metrics come alive once people stay. Move in order and every number lands on solid ground.</p>
+    <div class="ladder rv rv3">
+      <div class="rung">1 · activate</div>
+      <div class="arrow">→</div>
+      <div class="rung">2 · retain</div>
+      <div class="arrow">→</div>
+      <div class="rung">3 · grow</div>
+    </div>
+    <div class="credit">KPI Systems for Builders · KHUD Branding Studio · khudco.com</div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:0.18});
+  document.querySelectorAll('.rv, .chart-card').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

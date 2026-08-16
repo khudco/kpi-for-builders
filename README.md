@@ -34,6 +34,8 @@ Frameworks drawn from Wes Bush's *Product-Led Growth* (value metric, time-to-val
 
 Then say something like: *"Help me define KPIs for my app"* — the interview starts from there.
 
+**Visual guide:** [kpi-stages-for-builders.html](kpi-stages-for-builders.html) — a stage-by-stage walkthrough of which KPIs to watch as your SaaS grows.
+
 ## License
 
 MIT — use it, adapt it, teach it.
